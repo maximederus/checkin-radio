@@ -107,7 +107,7 @@
     // Carica dati da Google Sheets
     async function loadCloudData() {
   // 1. Mostra SUBITO i dati salvati in locale sul telefono (0 millisecondi di attesa)
-  const localSaved = localStorage.getItem('radioSetData_v2');
+  const localSaved = localStorage.getItem('radioSetData_v3');
   if (localSaved) {
     radioData = JSON.parse(localSaved);
     renderGrid();
@@ -132,7 +132,7 @@
         if (cloudData[i]) radioData[i] = cloudData[i];
       }
       // Salva e aggiorna la griglia con i dati freschi dal Cloud
-      localStorage.setItem('radioSetData_v2', JSON.stringify(radioData));
+      localStorage.setItem('radioSetData_v3', JSON.stringify(radioData));
       renderGrid();
       console.log("Sincronizzazione Cloud completata!");
     }
@@ -189,14 +189,17 @@ loadCloudData();
       document.getElementById('count-missing').innerText = missingCount;
     }
 
-    function openModal(id) {
-      currentRadio = id;
-      document.getElementById('modalTitle').innerText = `Radio #${id < 10 ? '0' + id : id}`;
-      document.getElementById('chkRadio').checked = radioData[id].radio;
-      document.getElementById('chkCuffia').checked = radioData[id].cuffia;
-      document.getElementById('chkBasetta').checked = radioData[id].basetta;
-      document.getElementById('modalOverlay').style.display = 'flex';
+      function openModal(id) {
+    currentRadio = id;
+    if (!radioData[id]) {
+      radioData[id] = { radio: false, cuffia: false, basetta: false };
     }
+    document.getElementById('modalTitle').innerText = `Radio #${id < 10 ? '0' + id : id}`;
+    document.getElementById('chkRadio').checked = radioData[id].radio;
+    document.getElementById('chkCuffia').checked = radioData[id].cuffia;
+    document.getElementById('chkBasetta').checked = radioData[id].basetta;
+    document.getElementById('modalOverlay').style.display = 'flex';
+  }
 
     async function saveRadioState() {
       if (currentRadio !== null) {
